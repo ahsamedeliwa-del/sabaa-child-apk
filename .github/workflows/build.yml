@@ -1,0 +1,38 @@
+name: Build Sabaa APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: "stable"
+
+      - name: Install Flet
+        run: |
+          pip install --upgrade pip
+          pip install flet requests urllib3
+
+      - name: Build Android APK
+        run: |
+          flet build apk --yes --project sabaa_child
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: sabaa-child-apk
+          path: build/apk/*.apk
